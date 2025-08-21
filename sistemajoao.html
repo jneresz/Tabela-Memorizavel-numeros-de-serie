@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sistema de Registro</title>
+  <style>
+    :root {
+      --bg: #f4f4f4;
+      --text: #000;
+      --card: #fff;
+      --primary: #007bff;
+      --secondary: #f9f9f9;
+      --border: #ccc;
+      --muted: #6b7280;
+    }
+    body.dark {
+      --bg: #0f1115;
+      --text: #f3f4f6;
+      --card: #171923;
+      --primary: #0d6efd;
+      --secondary: #121520;
+      --border: #2a2f3b;
+      --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      line-height: 1.4;
+      transition: background .2s, color .2s;
+    }
+    nav {
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .links { display: flex; gap: 16px; align-items: center; }
+    .nav-link { color: #fff; text-decoration: none; font-weight: 600; cursor: pointer; }
+    .nav-link[aria-current="page"] { text-decoration: underline; }
+    .nav-btn {
+      background: #ffffff;
+      color: #111827;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .page { display: none; padding: 20px; }
+    .page.active { display: block; }
+    .container {
+      max-width: 760px;
+      margin: auto;
+      background: var(--card);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 16px rgba(0,0,0,.06);
+    }
+    h2 { margin: 0 0 12px; }
+    label { font-weight: 600; display: block; margin-top: 10px; }
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      margin-top: 6px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text);
+    }
+    textarea { min-height: 120px; resize: vertical; }
+    .btn-primary {
+      margin-top: 16px;
+      padding: 12px;
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .btn-primary:hover { filter: brightness(0.95); }
+
+    /* Agrupamento por dia */
+    .dia { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-top: 10px; }
+    .dia-header {
+      width: 100%;
+      text-align: left;
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 12px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .dia-conteudo { display: none; background: var(--secondary); }
+    .dia.open .dia-conteudo { display: block; }
+
+    .registro { padding: 12px; border-top: 1px solid var(--border); }
+    .registro:first-child { border-top: none; }
+    .registro .topo { display: flex; justify-content: space-between; align-items: center; }
+    .registro .acoes { display: flex; gap: 8px; }
+    .btn-small {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn-small.red { background: #ef4444; }
+    .btn-small:hover { filter: brightness(0.95); }
+
+    .lista-ns { margin-top: 8px; padding-left: 16px; }
+    .lista-ns li { margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
+
+    .btn-copy-unit { background: #6b7280; color: #fff; border: none; padding: 2px 6px; border-radius: 6px; cursor: pointer; font-size: 11px; }
+
+    .scroll { max-height: 420px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; }
+
+    .empty { color: var(--muted); padding: 16px; text-align: center; }
+
+    footer { text-align: center; margin: 20px; font-size: 14px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="links">
+      <a class="nav-link" id="link-cadastro" aria-current="page" onclick="ui.mostrarPagina('cadastro')">Cadastro</a>
+      <a class="nav-link" id="link-registros" onclick="ui.mostrarPagina('registros')">Registros</a>
+    </div>
+    <button class="nav-btn" onclick="ui.toggleDark()">🌙/☀️</button>
+  </nav>
+
+  <div id="cadastro" class="page active">
+    <div class="container">
+      <h2>Novo Registro</h2>
+      <label>Código do Produto</label>
+      <input type="text" id="codigo" placeholder="Ex: NB805" />
+      <label>Números de Série (máx 100, separados por vírgula ou linha)</label>
+      <textarea id="numeros" placeholder="Ex:\n112233, 445566, 778899"></textarea>
+      <button class="btn-primary" onclick="app.salvar()">Salvar Registro</button>
+    </div>
+  </div>
+
+  <div id="registros" class="page">
+    <div class="container">
+      <h2>Registros Salvos</h2>
+      <div id="lista-registros" class="scroll"></div>
+    </div>
+  </div>
+
+  <footer>by: Joao Neres</footer>
+
+  <script>
+    const ui = {
+      mostrarPagina: (id) => {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        document.querySelectorAll('.nav-link').forEach(l => l.removeAttribute('aria-current'));
+        document.getElementById('link-' + id).setAttribute('aria-current', 'page');
+        if (id === 'registros') app.listar();
+      },
+      toggleDark: () => document.body.classList.toggle('dark')
+    };
+
+    const app = {
+      dados: JSON.parse(localStorage.getItem('registros') || '{}'),
+      salvar: () => {
+        const codigo = document.getElementById('codigo').value.trim();
+        let numeros = document.getElementById('numeros').value.trim();
+        if (!codigo || !numeros) return alert('Preencha todos os campos');
+        
+        // separar por vírgula ou quebra de linha
+        let lista = numeros.split(/[,\n]/).map(n => n.trim()).filter(n => n);
+        if (lista.length > 100) return alert('Máximo 100 números de série');
+
+        const agora = new Date();
+        const dia = agora.toLocaleDateString('pt-BR');
+        const hora = agora.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
+
+        if (!app.dados[dia]) app.dados[dia] = [];
+        app.dados[dia].push({ codigo, lista, hora });
+        localStorage.setItem('registros', JSON.stringify(app.dados));
+        document.getElementById('codigo').value = '';
+        document.getElementById('numeros').value = '';
+        alert('Registro salvo!');
+      },
+      listar: () => {
+        const container = document.getElementById('lista-registros');
+        container.innerHTML = '';
+        const dias = Object.keys(app.dados).sort((a,b)=>{
+          const [da,ma,aa]=a.split('/');
+          const [db,mb,ab]=b.split('/');
+          return new Date(ab,mb-1,db)-new Date(aa,ma-1,da);
+        });
+        if (!dias.length) return container.innerHTML = '<p class="empty">Nenhum registro salvo</p>';
+
+        dias.forEach(dia => {
+          const divDia = document.createElement('div');
+          divDia.className = 'dia';
+          const header = document.createElement('button');
+          header.className = 'dia-header';
+          header.innerHTML = dia;
+          header.onclick = ()=>divDia.classList.toggle('open');
+          const conteudo = document.createElement('div');
+          conteudo.className = 'dia-conteudo';
+          
+          app.dados[dia].forEach((reg, idx) => {
+            const divReg = document.createElement('div');
+            divReg.className = 'registro';
+
+            const topo = document.createElement('div');
+            topo.className = 'topo';
+            topo.innerHTML = `<strong>${reg.codigo}</strong> <span>${reg.hora}</span>`;
+
+            const acoes = document.createElement('div');
+            acoes.className = 'acoes';
+            
+            const btnCopiarTodos = document.createElement('button');
+            btnCopiarTodos.className = 'btn-small';
+            btnCopiarTodos.textContent = 'Copiar N/S';
+            btnCopiarTodos.onclick = ()=>{
+              navigator.clipboard.writeText(reg.lista.join("\n"));
+              alert('Números de série copiados!');
+            };
+
+            const btnExcluir = document.createElement('button');
+            btnExcluir.className = 'btn-small red';
+            btnExcluir.textContent = 'Excluir';
+            btnExcluir.onclick = ()=>{
+              if(confirm('Excluir este registro?')){
+                app.dados[dia].splice(idx,1);
+                if(!app.dados[dia].length) delete app.dados[dia];
+                localStorage.setItem('registros', JSON.stringify(app.dados));
+                app.listar();
+              }
+            };
+
+            acoes.appendChild(btnCopiarTodos);
+            acoes.appendChild(btnExcluir);
+            topo.appendChild(acoes);
+            divReg.appendChild(topo);
+
+            const ul = document.createElement('ul');
+            ul.className = 'lista-ns';
+            reg.lista.forEach(ns => {
+              const li = document.createElement('li');
+              li.innerHTML = `<span>${ns}</span>`;
+              const btnUnit = document.createElement('button');
+              btnUnit.className = 'btn-copy-unit';
+              btnUnit.textContent = '📋';
+              btnUnit.onclick = ()=>{
+                navigator.clipboard.writeText(ns);
+                alert('Número de série copiado: '+ns);
+              };
+              li.appendChild(btnUnit);
+              ul.appendChild(li);
+            });
+            divReg.appendChild(ul);
+
+            conteudo.appendChild(divReg);
+          });
+          
+          divDia.appendChild(header);
+          divDia.appendChild(conteudo);
+          container.appendChild(divDia);
+        });
+      }
+    };
+  </script>
+</body>
+</html>
